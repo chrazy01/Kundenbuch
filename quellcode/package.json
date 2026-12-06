@@ -1,0 +1,8 @@
+{
+  "name": "kundenbuch",
+  "private": true,
+  "description": "Kundenbuch Web-App – Build-Werkzeuge (Firebase bündeln)",
+  "scripts": { "build": "sh build.sh" },
+  "dependencies": { "firebase": "12.19.0" },
+  "devDependencies": { "esbuild": "0.24.0" }
+}
