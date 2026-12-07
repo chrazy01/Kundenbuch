@@ -56,6 +56,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo-wrap{display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px var(--brand);flex:none}
 .top h1{font-size:1.55rem;letter-spacing:-.01em;flex:1;min-width:180px;display:flex;align-items:center;gap:10px}
 .logo{flex:none;display:block}
+.homelogo{border:0;background:none;padding:0;margin:0;cursor:pointer;display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px var(--brand);flex:none;color:inherit}
+.homelogo:hover{box-shadow:0 0 0 3px var(--brand)}
+.homelogo:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:700;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--accent);border-color:var(--brand-line);color:var(--accent-ink)}
@@ -345,7 +348,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- LISTE -->
   <section id="vList">
     <div class="top">
-      <h1><span class="logo-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" class="logo"> <circle cx="50" cy="50" r="48" fill="#1d1d1b"/> <ellipse cx="36.5" cy="47" rx="14.5" ry="27.5" transform="rotate(9 36.5 47)" fill="#1d1d1b" stroke="#fff" stroke-width="1.9"/> <ellipse cx="59.5" cy="54.5" rx="20" ry="25.5" transform="rotate(21 59.5 54.5)" fill="#fed100" stroke="#fff" stroke-width="2"/> <path d="M66.8 34 C71 36.4 73 42 72.4 49.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/> </svg></span> Kundenbuch</h1>
+      <h1><button type="button" class="homelogo logo-wrap" aria-label="Zur Hauptseite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" class="logo"> <circle cx="50" cy="50" r="48" fill="#1d1d1b"/> <ellipse cx="36.5" cy="47" rx="14.5" ry="27.5" transform="rotate(9 36.5 47)" fill="#1d1d1b" stroke="#fff" stroke-width="1.9"/> <ellipse cx="59.5" cy="54.5" rx="20" ry="25.5" transform="rotate(21 59.5 54.5)" fill="#fed100" stroke="#fff" stroke-width="2"/> <path d="M66.8 34 C71 36.4 73 42 72.4 49.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/> </svg></button> Kundenbuch</h1>
       <button class="btn" id="btnZert" type="button">Zertifikate</button>
       <button class="btn" id="btnCal" type="button">Kalender</button>
       <button class="btn" id="btnTour" type="button">Tour</button>
@@ -382,7 +385,8 @@ textarea{resize:vertical;min-height:96px}
   <!-- ZERTIFIKATE -->
   <section id="vZert" class="hidden">
     <div class="top">
-      <button class="btn small" type="button" id="zBack">← Alle Kunden</button>
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
+      <button class="btn small backbtn" type="button" id="zBack">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Zertifikate</h1>
       <label class="btn primary" for="zFile" style="cursor:pointer">+ Hinzufügen</label>
       <input type="file" id="zFile" accept="image/*" multiple class="sr">
@@ -394,7 +398,8 @@ textarea{resize:vertical;min-height:96px}
   <!-- KALENDER -->
   <section id="vCal" class="hidden">
     <div class="top">
-      <button class="btn small" type="button" id="calBack">← Alle Kunden</button>
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
+      <button class="btn small backbtn" type="button" id="calBack">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Kalender</h1>
       <button class="btn primary" type="button" id="btnCalAdd">+ Termin</button>
     </div>
@@ -421,7 +426,8 @@ textarea{resize:vertical;min-height:96px}
   <!-- TAGESTOUR -->
   <section id="vTour" class="hidden">
     <div class="top">
-      <button class="btn small" type="button" data-go="list">← Alle Kunden</button>
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
+      <button class="btn small backbtn" type="button">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Tagestour</h1>
       <button class="btn" type="button" id="tourCal">Kalender</button>
       <a class="btn primary" id="tourMaps" href="#" target="_blank" rel="noopener">Ganze Tour in Google Maps</a>
@@ -448,7 +454,8 @@ textarea{resize:vertical;min-height:96px}
   <!-- PAPIERKORB -->
   <section id="vTrash" class="hidden">
     <div class="top">
-      <button class="btn small" type="button" data-go="list">← Alle Kunden</button>
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
+      <button class="btn small backbtn" type="button">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Papierkorb</h1>
     </div>
     <p class="meta" style="margin:0 0 12px;color:var(--page-muted)">Gelöschte Kunden werden hier gesichert, mit allen Notizen, Terminen und Bildern. Erst «Endgültig löschen» entfernt sie wirklich.</p>
@@ -458,7 +465,8 @@ textarea{resize:vertical;min-height:96px}
   <!-- DETAIL -->
   <section id="vDetail" class="hidden">
     <div class="top">
-      <button class="btn small" type="button" data-go="list">← Alle Kunden</button>
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
+      <button class="btn small backbtn" type="button">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Kundenkarte</h1>
       <button class="btn small" type="button" data-go="cal">Kalender</button>
     </div>
@@ -514,6 +522,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- MASKE -->
   <section id="vForm" class="hidden">
     <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small" type="button" id="btnFormBack">← Zurück</button>
       <h1 style="justify-content:flex-start">Kundenmaske</h1>
     </div>
@@ -775,11 +784,45 @@ textarea{resize:vertical;min-height:96px}
   const hasEventToday = id => allEvents().some(e => e.kundeId === id && String(e.start).slice(0, 10) === todayStr());
 
   // ---------- Ansichten ----------
-  function show(v) {
-    view = v;
+  // Zurück-Knopf: merkt sich die besuchten Seiten (Kundenmaske wird übersprungen, «Alle Kunden» ist der Anfang)
+  let navStack = [], shownId = null;
+  const BACK_LABEL = {vList: "← Alle Kunden", vTour: "← Zurück zur Tour", vDetail: "← Zurück zur Kundenkarte", vCal: "← Zurück zum Kalender", vZert: "← Zurück zu den Zertifikaten", vTrash: "← Zurück zum Papierkorb"};
+  function show(v, opt = {}) {
+    const from = view, fromId = shownId;
+    if (!opt.back) {
+      const top = navStack[navStack.length - 1];
+      if (v === "vList") navStack = [];
+      else if (top && top.v === v && (v !== "vDetail" || top.id === currentId)) navStack.pop();   // zurück zur vorherigen Seite
+      else if (from && from !== "vForm" && (from !== v || (v === "vDetail" && fromId !== currentId))) {
+        navStack.push({v: from, id: fromId});
+        try { history.pushState({kb: navStack.length}, ""); } catch {}
+      }
+    }
+    view = v; shownId = currentId;
     ["vList","vCal","vDetail","vForm","vTrash","vTour","vZert"].forEach(x => $(x).classList.toggle("hidden", x !== v));
+    const prev = navStack[navStack.length - 1];
+    document.querySelectorAll(".backbtn").forEach(b => { b.textContent = BACK_LABEL[prev ? prev.v : "vList"] || "← Zurück"; });
     window.scrollTo(0, 0);
   }
+  function goBack() {
+    let p = navStack.pop();
+    while (p && p.v === "vDetail" && !kById(p.id)) p = navStack.pop();   // gelöschte Kunden überspringen
+    if (!p || p.v === "vList") { navStack = []; currentId = null; show("vList", {back: true}); renderList(); return; }
+    currentId = p.id;
+    if (p.v === "vDetail") { resetQuick(); dMoreOpen = false; }
+    show(p.v, {back: true});
+    if (p.v === "vDetail") { renderDetail(); loadImages(p.id); }
+    else if (p.v === "vCal") renderCal();
+    else if (p.v === "vTour") renderTour();
+    else if (p.v === "vTrash") renderTrash();
+    else if (p.v === "vZert") renderZerts();
+  }
+  // Zurück-Geste / Zurück-Taste von Handy und Browser
+  window.addEventListener("popstate", () => {
+    if (!$("terminModal").classList.contains("hidden")) { $("terminModal").classList.add("hidden"); return; }
+    if (!$("zShow").classList.contains("hidden")) { closeZShow(); return; }
+    if (navStack.length && view !== "vForm") goBack();
+  });
   function rerender() {
     if (view === "vList") renderList();
     if (view === "vCal") renderCal();
@@ -787,14 +830,11 @@ textarea{resize:vertical;min-height:96px}
     updateTourBtn();
     if (view === "vDetail") renderDetail();
   }
-  document.querySelectorAll('[data-go="list"]').forEach(b => b.addEventListener("click", () => { currentId = null; show("vList"); renderList(); }));
+  document.querySelectorAll(".backbtn").forEach(b => b.addEventListener("click", () => {
+    if (navStack.length && history.state && history.state.kb) history.back(); else goBack();
+  }));
   document.querySelectorAll('[data-go="cal"]').forEach(b => b.addEventListener("click", openCal));
   $("btnCal").addEventListener("click", openCal);
-  $("calBack").addEventListener("click", () => {
-    if (calFrom === "vTour") openTour();
-    else if (calFrom === "vDetail" && currentId && kById(currentId)) openDetail(currentId);
-    else { currentId = null; show("vList"); renderList(); }
-  });
 
   // ---------- Liste ----------
   function searchText(k) {
@@ -882,11 +922,7 @@ textarea{resize:vertical;min-height:96px}
   $("btnNew").addEventListener("click", () => openForm(null));
 
   // ---------- Kalender ----------
-  // Kalender merkt sich, woher er geöffnet wurde (Liste, Tour, Kundenkarte), und führt dorthin zurück
-  let calFrom = "vList";
   function openCal() {
-    if (view !== "vCal") calFrom = view;
-    $("calBack").textContent = calFrom === "vTour" ? "← Zurück zur Tour" : calFrom === "vDetail" ? "← Zurück zur Kundenkarte" : "← Alle Kunden";
     if (!calState.sel) calState.sel = todayStr(); show("vCal"); renderCal();
   }
   // withCard: Knopf «Kundenkarte» neben dem Namen (nicht nötig, wenn man schon auf der Kundenkarte ist)
@@ -2169,7 +2205,6 @@ textarea{resize:vertical;min-height:96px}
   }
   function openZerts() { startZerts(); show("vZert"); renderZerts(); }
   $("btnZert").addEventListener("click", openZerts);
-  $("zBack").addEventListener("click", () => { show("vList"); renderList(); });
   function renderZerts() {
     const add = `<label class="zadd" for="zFile"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Zertifikat hinzufügen</label>`;
     if (!zLoaded) { $("zGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">Zertifikate werden geladen …</div>`; return; }
@@ -2277,6 +2312,14 @@ textarea{resize:vertical;min-height:96px}
     return "Anmeldung hat nicht geklappt (" + c + ").";
   };
   $("loginLogo").innerHTML = document.querySelector("#vList .logo-wrap").innerHTML;
+  // Logo oben links auf jeder Seite: führt immer zur Hauptseite
+  document.querySelectorAll(".homelogo").forEach(b => {
+    if (!b.innerHTML.trim()) b.innerHTML = document.querySelector("#vList .logo-wrap").innerHTML.replace(/width="44" height="44"/, 'width="40" height="40"');
+    b.addEventListener("click", () => {
+      if (view === "vList") { window.scrollTo({top: 0, behavior: "smooth"}); return; }
+      currentId = null; show("vList"); renderList();
+    });
+  });
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
     const email = $("l_email").value.trim(), pw = $("l_pw").value;
