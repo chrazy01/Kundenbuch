@@ -48,6 +48,7 @@ Alles unter `users/{uid}/…` (Sicherheitsregel: nur der eingeloggte Nutzer selb
 - `termine` – kundeId (leer = ohne Kunde, dann titel), typ (Besuch/Telefonat/Sonstiges/Neubelieferung), start, notiz, …
 - `bilder` – Kundenbilder als komprimierte Data-URLs (Cloud Storage braucht Blaze-Plan, darum Firestore)
 - `zertifikate` – titel, data (bis ~800 KB), thumb, pos, datum
+- `touren` – vergangene Touren (siehe Funktionen)
 - `meta/tour` – stops [{kundeId, state offen/besucht/übersprungen, besuchtAm, notizId, terminId}], start {typ pos/addr, addr, back, lat, lon}
 
 Regeln (in Firebase veröffentlicht):
@@ -72,6 +73,7 @@ Firebase-Login: E-Mail/Passwort. Autorisierte Domain `chrazy01.github.io` ist ei
 - Kalender: Neubelieferung rot+fett, Besuch blau, Telefonat gelb, Sonstiges grün; Termine auch ohne Kunde (eigener Titel); Neubelieferung im Termin-Dialog (mit Kunde -> beim Kunden gespeichert, ohne Kunde -> eigener Termin)
 - Zertifikate (Button links von «Kalender»): hochladen, Vollbild zum Vorzeigen, wischen, umbenennen, sortieren, löschen
 - Tagestour: Stopps, Besucht (legt Besuch-Termin an), Überspringen, Google Maps «Ganze Tour», **Route optimieren** (Startort Standort/Adresse, optional zurück zum Start; Nominatim für Koordinaten, OSRM für Fahrzeiten, sonst Luftlinie; exakt bis 13 Stopps)
+- Vergangene Touren (Knopf in der Tagestour links von «Kalender»): «Tour beenden» speichert die Tour in `touren` {beendet, start, stops[{kundeId,name,kundennr,adresse,state,besuchtAm,notiz}]}; Ansicht zum Aufklappen, Name -> Kundenkarte, Tour löschen; im Export enthalten
 - Navigation: Zurück-Knopf oben links führt zur vorherigen Seite (Verlauf in `navStack`, Kundenmaske wird übersprungen, auch Handy-Zurück-Geste via popstate); Eierlogo ganz oben links auf jeder Seite führt zur Hauptseite
 - Papierkorb, Export/Import (JSON, inkl. Zertifikate), PWA/offline
 - Design: hellgrau, schwarz, Gelb #FED100; Logo als SVG (Ei-Symbol)
