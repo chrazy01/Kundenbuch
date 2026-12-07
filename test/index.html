@@ -226,6 +226,20 @@ textarea{resize:vertical;min-height:96px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .exportbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 .exportbox .hint{color:var(--page-muted);margin:0}
+/* Vergangene Touren */
+details.hist summary{cursor:pointer;list-style:none;display:grid;gap:4px;padding:2px 28px 2px 0;position:relative}
+details.hist summary::-webkit-details-marker{display:none}
+details.hist summary::after{content:"▾";position:absolute;right:4px;top:4px;color:var(--muted);transition:transform .15s}
+details.hist[open] summary::after{transform:rotate(180deg)}
+details.hist summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px;border-radius:6px}
+.htitle{font-weight:700;font-size:1.1rem}
+.hstops{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.hstop{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:8px}
+.hnum{flex:none;width:28px;height:28px;border-radius:50%;background:var(--bar);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem}
+.hstop.übersprungen .hnum,.hstop.offen .hnum{background:var(--line);color:var(--muted)}
+.hinfo{min-width:0;flex:1}
+.hname{font-weight:700}
+.hname .linkbtn{font-weight:700;font-size:1rem;padding:0;color:var(--ink);text-align:left}
 /* Zertifikate */
 .zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .zcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px;cursor:pointer;display:grid;gap:8px;text-align:left;color:var(--ink);font:inherit}
@@ -430,6 +444,7 @@ textarea{resize:vertical;min-height:96px}
       <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small backbtn" type="button">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Tagestour</h1>
+      <button class="btn" type="button" id="tourHist">Vergangene Touren</button>
       <button class="btn" type="button" id="tourCal">Kalender</button>
       <a class="btn primary" id="tourMaps" href="#" target="_blank" rel="noopener">Ganze Tour in Google Maps</a>
     </div>
@@ -450,6 +465,16 @@ textarea{resize:vertical;min-height:96px}
       <p class="hint" id="optMsg" role="status" style="margin:0"></p>
     </div>
     <div class="stops" id="tourList"></div>
+  </section>
+
+  <!-- VERGANGENE TOUREN -->
+  <section id="vHist" class="hidden">
+    <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
+      <button class="btn small backbtn" type="button">← Alle Kunden</button>
+      <h1 style="justify-content:flex-start">Vergangene Touren</h1>
+    </div>
+    <div class="list" id="histList"></div>
   </section>
 
   <!-- PAPIERKORB -->
@@ -720,7 +745,7 @@ textarea{resize:vertical;min-height:96px}
   const STATUS = ["Potenziell", "Angebot", "Kunde", "Kein Interesse"];
   const statusOf = k => STATUS.includes(k.status) ? k.status : "Potenziell";
   let stFilter = "";
-  let db = null, colK = null, colT = null, colB = null, colZ = null, zUnsub = null;
+  let db = null, colK = null, colT = null, colB = null, colZ = null, zUnsub = null, colH = null, hUnsub = null, hist = [], hLoaded = false;
   let zerts = [], zLoaded = false, zIdx = -1;
   let alleKunden = [], kunden = [], termine = [], bilder = {};   // kunden = ohne Papierkorb; bilder: kundeId -> [{id,data,datum}]
   function syncKunden() {
@@ -787,7 +812,7 @@ textarea{resize:vertical;min-height:96px}
   // ---------- Ansichten ----------
   // Zurück-Knopf: merkt sich die besuchten Seiten (Kundenmaske wird übersprungen, «Alle Kunden» ist der Anfang)
   let navStack = [], shownId = null;
-  const BACK_LABEL = {vList: "← Alle Kunden", vTour: "← Zurück zur Tour", vDetail: "← Zurück zur Kundenkarte", vCal: "← Zurück zum Kalender", vZert: "← Zurück zu den Zertifikaten", vTrash: "← Zurück zum Papierkorb"};
+  const BACK_LABEL = {vList: "← Alle Kunden", vTour: "← Zurück zur Tour", vDetail: "← Zurück zur Kundenkarte", vCal: "← Zurück zum Kalender", vZert: "← Zurück zu den Zertifikaten", vTrash: "← Zurück zum Papierkorb", vHist: "← Zurück zu den Touren"};
   function show(v, opt = {}) {
     const from = view, fromId = shownId;
     if (!opt.back) {
@@ -800,7 +825,7 @@ textarea{resize:vertical;min-height:96px}
       }
     }
     view = v; shownId = currentId;
-    ["vList","vCal","vDetail","vForm","vTrash","vTour","vZert"].forEach(x => $(x).classList.toggle("hidden", x !== v));
+    ["vList","vCal","vDetail","vForm","vTrash","vTour","vZert","vHist"].forEach(x => $(x).classList.toggle("hidden", x !== v));
     const prev = navStack[navStack.length - 1];
     document.querySelectorAll(".backbtn").forEach(b => { b.textContent = BACK_LABEL[prev ? prev.v : "vList"] || "← Zurück"; });
     window.scrollTo(0, 0);
@@ -817,6 +842,7 @@ textarea{resize:vertical;min-height:96px}
     else if (p.v === "vTour") renderTour();
     else if (p.v === "vTrash") renderTrash();
     else if (p.v === "vZert") renderZerts();
+    else if (p.v === "vHist") renderHist();
   }
   // Zurück-Geste / Zurück-Taste von Handy und Browser
   window.addEventListener("popstate", () => {
@@ -1541,7 +1567,63 @@ textarea{resize:vertical;min-height:96px}
   $("teYes").addEventListener("click", () => {
     $("tourEndModal").classList.add("hidden");
     const keep = $("teKeep").checked;
+    archiveTour();
     saveTour(keep ? tourStops().filter(st => st.state !== "besucht").map(st => ({kundeId: st.kundeId, state: "offen"})) : []);
+  });
+  // ---------- Vergangene Touren ----------
+  // Beim Beenden wird die Tour mit Namen, Adressen und Besuchsnotizen gespeichert (bleibt lesbar, auch wenn ein Kunde später gelöscht wird)
+  function archiveTour() {
+    const stops = tourStops(); if (!stops.length || !colH) return;
+    const now = new Date().toISOString(), id = newId(), st0 = tour.start || {};
+    const rec = {
+      beendet: now,
+      start: st0.typ === "addr" ? (st0.addr || "") : st0.typ === "pos" ? "Aktueller Standort" : "",
+      stops: stops.map(st => {
+        const k = kById(st.kundeId) || {}, n = k.id ? visitNoteOf(k, st) : null;
+        return {kundeId: st.kundeId, name: k.name || "", kundennr: k.kundennr || "", adresse: adresse(k) || "", state: st.state, besuchtAm: st.besuchtAm || "", notiz: n ? n.text : ""};
+      })
+    };
+    hist = [{id, ...rec}].concat(hist.filter(h => h.id !== id));
+    queueWrite("h_" + id, () => colH.doc(id).set(rec)).catch(() => {});
+  }
+  function startHist() {
+    if (hUnsub || !colH) return;
+    hUnsub = colH.onSnapshot(snap => {
+      hist = snap.docs.filter(d => d.exists).map(d => ({id: d.id, ...d.data()}));
+      hLoaded = true; if (view === "vHist") renderHist();
+    }, () => { hLoaded = true; if (view === "vHist") renderHist(); });
+    unsubs.push(() => { if (hUnsub) hUnsub(); hUnsub = null; });
+  }
+  const histDay = h => { const t = (h.stops || []).map(s => s.besuchtAm).filter(Boolean).sort()[0]; const d = t ? parseLocalDT(t) : new Date(h.beendet); return d && !isNaN(d) ? d : new Date(); };
+  function renderHist() {
+    if (!hLoaded) { $("histList").innerHTML = `<div class="empty"><p>Touren werden geladen …</p></div>`; return; }
+    const rows = hist.slice().sort((a, b) => String(b.beendet).localeCompare(String(a.beendet)));
+    if (!rows.length) { $("histList").innerHTML = `<div class="empty"><h2>Noch keine vergangenen Touren</h2><p>Sobald du eine Tour mit «Tour beenden» abschliesst, wird sie hier gespeichert.</p></div>`; return; }
+    $("histList").innerHTML = rows.map(h => {
+      const st = h.stops || [], nB = st.filter(s => s.state === "besucht").length, nU = st.filter(s => s.state === "übersprungen").length, nO = st.length - nB - nU;
+      const day = histDay(h).toLocaleDateString("de-CH", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+      const items = st.map((s, i) => {
+        const k = kById(s.kundeId), live = k && !k.geloescht;
+        const stTxt = s.state === "besucht" ? `Besucht${s.besuchtAm ? " um " + esc(fmtTime(s.besuchtAm)) + " Uhr" : ""}` : s.state === "übersprungen" ? "Übersprungen" : "Nicht besucht";
+        return `<li class="hstop ${esc(s.state)}"><div class="hnum">${s.state === "besucht" ? "✓" : i + 1}</div><div class="hinfo">
+          <div class="hname">${live ? `<button type="button" class="linkbtn" data-hk="${esc(s.kundeId)}">${esc((k && k.name) || s.name)}</button>` : esc(s.name || "Gelöschter Kunde")}</div>
+          <div class="meta">${esc(s.adresse || "")}${s.adresse ? " · " : ""}<strong>${stTxt}</strong></div>
+          ${s.notiz ? `<div class="visitnote">${esc(s.notiz)}</div>` : ""}</div></li>`;
+      }).join("");
+      return `<details class="panel hist" style="margin:0"><summary><span class="htitle">${esc(day)}</span><span class="meta">${st.length} Stopps · ${nB} besucht${nU ? " · " + nU + " übersprungen" : ""}${nO ? " · " + nO + " nicht besucht" : ""}${h.start ? " · Start: " + esc(h.start) : ""}</span></summary>
+        <ol class="hstops">${items}</ol>
+        <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn danger small" type="button" data-hdel="${esc(h.id)}">Tour löschen</button></div></details>`;
+    }).join("");
+  }
+  function openHist() { startHist(); show("vHist"); renderHist(); }
+  $("tourHist").addEventListener("click", openHist);
+  $("histList").addEventListener("click", async e => {
+    const k = e.target.closest("[data-hk]"); if (k) { openDetail(k.dataset.hk); return; }
+    const d = e.target.closest("[data-hdel]"); if (!d) return;
+    const h = hist.find(x => x.id === d.dataset.hdel); if (!h) return;
+    if (!(await confirmBox("Tour löschen?", `Die Tour vom ${histDay(h).toLocaleDateString("de-CH")} wird aus den vergangenen Touren entfernt. Kunden, Notizen und Termine bleiben erhalten.`, "Löschen"))) return;
+    hist = hist.filter(x => x.id !== h.id); renderHist();
+    await queueWrite("h_" + h.id, () => colH.doc(h.id).delete()).catch(() => {});
   });
   $("btnTour").addEventListener("click", openTour);
   $("tourCal").addEventListener("click", openCal);
@@ -2057,13 +2139,14 @@ textarea{resize:vertical;min-height:96px}
     if (!colK) { msg.textContent = "Noch nicht verbunden. Bitte kurz warten und nochmals versuchen."; return; }
     btn.disabled = true; msg.textContent = "Daten werden gesammelt …";
     try {
-      const bSnap = await colB.get(), zSnap = await colZ.get();
+      const bSnap = await colB.get(), zSnap = await colZ.get(), hSnap = await colH.get();
       const exp = {
         format: "kundenbuch-export", version: 1, exportiertAm: new Date().toISOString(),
         kunden: alleKunden.map(k => ({...k})), termine: termine.map(t => ({...t})),
         bilder: bSnap.docs.filter(d => d.exists).map(d => ({id: d.id, ...d.data()})),
         tour: {stops: (tour.stops || []).map(st => ({...st}))},
-        zertifikate: zSnap.docs.filter(d => d.exists).map(d => ({id: d.id, ...d.data()}))
+        zertifikate: zSnap.docs.filter(d => d.exists).map(d => ({id: d.id, ...d.data()})),
+        touren: hSnap.docs.filter(d => d.exists).map(d => ({id: d.id, ...d.data()}))
       };
       const blob = new Blob([JSON.stringify(exp)], {type: "application/json"});
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
@@ -2089,6 +2172,7 @@ textarea{resize:vertical;min-height:96px}
       for (const t of d.termine || []) { if (t && t.id) await colT.doc(String(t.id)).set(clean(t)); step(); }
       for (const b of d.bilder || []) { if (b && b.id) await colB.doc(String(b.id)).set(clean(b)); step(); }
       for (const z of d.zertifikate || []) { if (z && z.id) await colZ.doc(String(z.id)).set(clean(z)); step(); }
+      for (const h of d.touren || []) { if (h && h.id) await colH.doc(String(h.id)).set(clean(h)); }
       if (d.tour && Array.isArray(d.tour.stops)) await tourRef.set({stops: JSON.parse(JSON.stringify(d.tour.stops)), geaendert: new Date().toISOString()});
       step();
       msg.textContent = `Import fertig: ${nK} Kunden, ${nT} Termine, ${nB} Bilder. Bei schwachem Netz kann das Hochladen der Bilder noch etwas dauern, lass die App dafür offen.`;
@@ -2347,13 +2431,13 @@ textarea{resize:vertical;min-height:96px}
     unsubs.forEach(u => { try { u(); } catch {} }); unsubs = [];
     clearTimeout(loadTimer);
     alleKunden = []; kunden = []; termine = []; bilder = {}; tour = {stops: []};
-    colK = colT = colB = colZ = tourRef = null; currentId = null; zUnsub = null; zerts = []; zLoaded = false;
+    colK = colT = colB = colZ = colH = tourRef = null; currentId = null; zUnsub = null; zerts = []; zLoaded = false; hUnsub = null; hist = []; hLoaded = false;
     if (!$("zShow").classList.contains("hidden")) closeZShow();
   }
   function connect(FB, user) {
     $("accountMail").textContent = "Angemeldet als " + (user.email || "");
     const root = FB.userRoot(user.uid);
-    colK = root.collection("kunden"); colT = root.collection("termine"); colB = root.collection("bilder"); colZ = root.collection("zertifikate");
+    colK = root.collection("kunden"); colT = root.collection("termine"); colB = root.collection("bilder"); colZ = root.collection("zertifikate"); colH = root.collection("touren");
     tourRef = root.collection("meta").doc("tour");
     status("Kunden werden geladen …");
     loadTimer = setTimeout(() => status(navigator.onLine ? "Verbindung langsam: angezeigte Daten sind evtl. nicht aktuell." : ""), 10000);
