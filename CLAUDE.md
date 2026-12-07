@@ -72,6 +72,7 @@ Firebase-Login: E-Mail/Passwort. Autorisierte Domain `chrazy01.github.io` ist ei
 - Kalender: Neubelieferung rot+fett, Besuch blau, Telefonat gelb, Sonstiges grün; Termine auch ohne Kunde (eigener Titel); Neubelieferung im Termin-Dialog (mit Kunde -> beim Kunden gespeichert, ohne Kunde -> eigener Termin)
 - Zertifikate (Button links von «Kalender»): hochladen, Vollbild zum Vorzeigen, wischen, umbenennen, sortieren, löschen
 - Tagestour: Stopps, Besucht (legt Besuch-Termin an), Überspringen, Google Maps «Ganze Tour», **Route optimieren** (Startort Standort/Adresse, optional zurück zum Start; Nominatim für Koordinaten, OSRM für Fahrzeiten, sonst Luftlinie; exakt bis 13 Stopps)
+- Navigation: Zurück-Knopf oben links führt zur vorherigen Seite (Verlauf in `navStack`, Kundenmaske wird übersprungen, auch Handy-Zurück-Geste via popstate); Eierlogo ganz oben links auf jeder Seite führt zur Hauptseite
 - Papierkorb, Export/Import (JSON, inkl. Zertifikate), PWA/offline
 - Design: hellgrau, schwarz, Gelb #FED100; Logo als SVG (Ei-Symbol)
 
