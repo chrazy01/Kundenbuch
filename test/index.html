@@ -56,6 +56,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo-wrap{display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px var(--brand);flex:none}
 .top h1{font-size:1.55rem;letter-spacing:-.01em;flex:1;min-width:180px;display:flex;align-items:center;gap:10px}
 .logo{flex:none;display:block}
+.homelogo{border:0;background:none;padding:0;margin:0;cursor:pointer;display:inline-flex;border-radius:50%;box-shadow:0 0 0 2px var(--brand);flex:none;color:inherit}
+.homelogo:hover{box-shadow:0 0 0 3px var(--brand)}
+.homelogo:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:700;white-space:nowrap}
 .btn:hover{border-color:var(--muted)}
 .btn.primary{background:var(--accent);border-color:var(--brand-line);color:var(--accent-ink)}
@@ -346,7 +349,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- LISTE -->
   <section id="vList">
     <div class="top">
-      <h1><span class="logo-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" class="logo"> <circle cx="50" cy="50" r="48" fill="#1d1d1b"/> <ellipse cx="36.5" cy="47" rx="14.5" ry="27.5" transform="rotate(9 36.5 47)" fill="#1d1d1b" stroke="#fff" stroke-width="1.9"/> <ellipse cx="59.5" cy="54.5" rx="20" ry="25.5" transform="rotate(21 59.5 54.5)" fill="#fed100" stroke="#fff" stroke-width="2"/> <path d="M66.8 34 C71 36.4 73 42 72.4 49.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/> </svg></span> Kundenbuch</h1>
+      <h1><button type="button" class="homelogo logo-wrap" aria-label="Zur Hauptseite"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="44" height="44" aria-hidden="true" class="logo"> <circle cx="50" cy="50" r="48" fill="#1d1d1b"/> <ellipse cx="36.5" cy="47" rx="14.5" ry="27.5" transform="rotate(9 36.5 47)" fill="#1d1d1b" stroke="#fff" stroke-width="1.9"/> <ellipse cx="59.5" cy="54.5" rx="20" ry="25.5" transform="rotate(21 59.5 54.5)" fill="#fed100" stroke="#fff" stroke-width="2"/> <path d="M66.8 34 C71 36.4 73 42 72.4 49.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/> </svg></button> Kundenbuch</h1>
       <button class="btn" id="btnZert" type="button">Zertifikate</button>
       <button class="btn" id="btnCal" type="button">Kalender</button>
       <button class="btn" id="btnTour" type="button">Tour</button>
@@ -383,6 +386,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- ZERTIFIKATE -->
   <section id="vZert" class="hidden">
     <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small backbtn" type="button" id="zBack">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Zertifikate</h1>
       <label class="btn primary" for="zFile" style="cursor:pointer">+ Hinzufügen</label>
@@ -395,6 +399,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- KALENDER -->
   <section id="vCal" class="hidden">
     <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small backbtn" type="button" id="calBack">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Kalender</h1>
       <button class="btn primary" type="button" id="btnCalAdd">+ Termin</button>
@@ -422,6 +427,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- TAGESTOUR -->
   <section id="vTour" class="hidden">
     <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small backbtn" type="button">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Tagestour</h1>
       <button class="btn" type="button" id="tourCal">Kalender</button>
@@ -449,6 +455,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- PAPIERKORB -->
   <section id="vTrash" class="hidden">
     <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small backbtn" type="button">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Papierkorb</h1>
     </div>
@@ -459,6 +466,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- DETAIL -->
   <section id="vDetail" class="hidden">
     <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small backbtn" type="button">← Alle Kunden</button>
       <h1 style="justify-content:flex-start">Kundenkarte</h1>
       <button class="btn small" type="button" data-go="cal">Kalender</button>
@@ -515,6 +523,7 @@ textarea{resize:vertical;min-height:96px}
   <!-- MASKE -->
   <section id="vForm" class="hidden">
     <div class="top">
+      <button type="button" class="homelogo" aria-label="Zur Hauptseite"></button>
       <button class="btn small" type="button" id="btnFormBack">← Zurück</button>
       <h1 style="justify-content:flex-start">Kundenmaske</h1>
     </div>
@@ -2304,6 +2313,14 @@ textarea{resize:vertical;min-height:96px}
     return "Anmeldung hat nicht geklappt (" + c + ").";
   };
   $("loginLogo").innerHTML = document.querySelector("#vList .logo-wrap").innerHTML;
+  // Logo oben links auf jeder Seite: führt immer zur Hauptseite
+  document.querySelectorAll(".homelogo").forEach(b => {
+    if (!b.innerHTML.trim()) b.innerHTML = document.querySelector("#vList .logo-wrap").innerHTML.replace(/width="44" height="44"/, 'width="40" height="40"');
+    b.addEventListener("click", () => {
+      if (view === "vList") { window.scrollTo({top: 0, behavior: "smooth"}); return; }
+      currentId = null; show("vList"); renderList();
+    });
+  });
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
     const email = $("l_email").value.trim(), pw = $("l_pw").value;
