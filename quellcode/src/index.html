@@ -1271,6 +1271,7 @@ details.hist summary:focus-visible{outline:3px solid var(--focus);outline-offset
   }
   function toggleTour(id) {
     const stops = tourStops().map(st => ({...st}));
+    lastArchived = null;
     saveTour(inTour(id) ? stops.filter(st => st.kundeId !== id) : stops.concat([{kundeId: id, state: "offen"}]));
   }
   function tourMapsUrl() {
@@ -1301,12 +1302,14 @@ details.hist summary:focus-visible{outline:3px solid var(--focus);outline-offset
     $("tourEnd").classList.toggle("hidden", !stops.length);
     $("optBox").classList.toggle("hidden", open < 2);
     syncOptBox();
+    const undo = lastArchived && hist.find(h => h.id === lastArchived)
+      ? `<div class="panel" style="margin:0 0 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px">Die letzte Tour wurde beendet und unter «Vergangene Touren» gespeichert.</span><button class="btn small" type="button" data-undo-end>Rückgängig machen</button></div>` : "";
     if (!stops.length) {
-      $("tourList").innerHTML = `<div class="empty"><h2>Noch keine Stopps</h2><p>Tippe in der Kundenliste bei den Märkten, die du abfahren willst, auf «+ Tour». Tipp: Vorher oben den Filter «Potenziell» wählen.</p><button class="btn primary" type="button" data-go-list>Zur Kundenliste</button></div>`;
+      $("tourList").innerHTML = undo + `<div class="empty"><h2>Noch keine Stopps</h2><p>Tippe in der Kundenliste bei den Märkten, die du abfahren willst, auf «+ Tour». Tipp: Vorher oben den Filter «Potenziell» wählen.</p><button class="btn primary" type="button" data-go-list>Zur Kundenliste</button></div>`;
       return;
     }
     let nr = 0;
-    $("tourList").innerHTML = stops.map((st, i) => {
+    $("tourList").innerHTML = undo + stops.map((st, i) => {
       const k = kById(st.kundeId); nr++;
       const pin = (k.notizen || []).filter(n => n.pin).sort((a, b) => String(b.datum).localeCompare(String(a.datum)))[0];
       const st8 = st.state;
@@ -1476,6 +1479,7 @@ details.hist summary:focus-visible{outline:3px solid var(--focus);outline-offset
 
   $("tourList").addEventListener("click", e => {
     const b = e.target.closest("button,[data-open]"); if (!b) return;
+    if (b.hasAttribute("data-undo-end")) { const h = hist.find(x => x.id === lastArchived); if (h) restoreHist(h); return; }
     const stops = tourStops().map(st => ({...st}));
     const setState = (id, state, extra) => saveTour(stops.map(st => st.kundeId === id ? {...st, state, ...(extra || {})} : st));
     if (b.hasAttribute("data-go-list")) { show("vList"); renderList(); return; }
@@ -1577,12 +1581,13 @@ details.hist summary:focus-visible{outline:3px solid var(--focus);outline-offset
     const rec = {
       beendet: now,
       start: st0.typ === "addr" ? (st0.addr || "") : st0.typ === "pos" ? "Aktueller Standort" : "",
+      startOpt: tour.start || null,
       stops: stops.map(st => {
         const k = kById(st.kundeId) || {}, n = k.id ? visitNoteOf(k, st) : null;
-        return {kundeId: st.kundeId, name: k.name || "", kundennr: k.kundennr || "", adresse: adresse(k) || "", state: st.state, besuchtAm: st.besuchtAm || "", notiz: n ? n.text : ""};
+        return {kundeId: st.kundeId, name: k.name || "", kundennr: k.kundennr || "", adresse: adresse(k) || "", state: st.state, besuchtAm: st.besuchtAm || "", notiz: n ? n.text : "", notizId: n ? n.id : (st.notizId || ""), terminId: st.terminId || ""};
       })
     };
-    hist = [{id, ...rec}].concat(hist.filter(h => h.id !== id));
+    hist = [{id, ...rec}].concat(hist.filter(h => h.id !== id)); lastArchived = id;
     queueWrite("h_" + id, () => colH.doc(id).set(rec)).catch(() => {});
   }
   function startHist() {
@@ -1611,13 +1616,27 @@ details.hist summary:focus-visible{outline:3px solid var(--focus);outline-offset
       }).join("");
       return `<details class="panel hist" style="margin:0"><summary><span class="htitle">${esc(day)}</span><span class="meta">${st.length} Stopps · ${nB} besucht${nU ? " · " + nU + " übersprungen" : ""}${nO ? " · " + nO + " nicht besucht" : ""}${h.start ? " · Start: " + esc(h.start) : ""}</span></summary>
         <ol class="hstops">${items}</ol>
-        <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn danger small" type="button" data-hdel="${esc(h.id)}">Tour löschen</button></div></details>`;
+        <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn danger small" type="button" data-hdel="${esc(h.id)}">Tour löschen</button><button class="btn primary small" type="button" data-hrestore="${esc(h.id)}">Als aktuelle Tour wiederherstellen</button></div></details>`;
     }).join("");
+  }
+  let lastArchived = null;
+  async function restoreHist(h) {   // aus Versehen beendet: Tour mit allen Ständen zurückholen
+    const stops = (h.stops || []).filter(s => kById(s.kundeId) && !kById(s.kundeId).geloescht)
+      .map(s => { const o = {kundeId: s.kundeId, state: s.state || "offen"}; if (s.besuchtAm) o.besuchtAm = s.besuchtAm; if (s.notizId) o.notizId = s.notizId; if (s.terminId) o.terminId = s.terminId; return o; });
+    if (!stops.length) { status("Die Kunden dieser Tour gibt es nicht mehr.", true); return; }
+    const cur = tourStops().filter(st => !stops.some(x => x.kundeId === st.kundeId));
+    if (cur.length && !(await confirmBox("Aktuelle Tour ersetzen?", `In der Tagestour sind gerade ${tourStops().length} Stopps. Sie werden durch die Tour vom ${histDay(h).toLocaleDateString("de-CH")} ersetzt.`, "Ersetzen"))) return;
+    hist = hist.filter(x => x.id !== h.id); if (lastArchived === h.id) lastArchived = null;
+    await saveTour(stops, h.startOpt || undefined);
+    queueWrite("h_" + h.id, () => colH.doc(h.id).delete()).catch(() => {});
+    openTour(); status("Tour wiederhergestellt."); setTimeout(() => status(""), 3000);
   }
   function openHist() { startHist(); show("vHist"); renderHist(); }
   $("tourHist").addEventListener("click", openHist);
   $("histList").addEventListener("click", async e => {
     const k = e.target.closest("[data-hk]"); if (k) { openDetail(k.dataset.hk); return; }
+    const r = e.target.closest("[data-hrestore]");
+    if (r) { const h = hist.find(x => x.id === r.dataset.hrestore); if (h) restoreHist(h); return; }
     const d = e.target.closest("[data-hdel]"); if (!d) return;
     const h = hist.find(x => x.id === d.dataset.hdel); if (!h) return;
     if (!(await confirmBox("Tour löschen?", `Die Tour vom ${histDay(h).toLocaleDateString("de-CH")} wird aus den vergangenen Touren entfernt. Kunden, Notizen und Termine bleiben erhalten.`, "Löschen"))) return;
